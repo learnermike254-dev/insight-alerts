@@ -14,7 +14,223 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      events: {
+        Row: {
+          created_at: string
+          id: string
+          metadata: Json
+          name: string
+          path: string
+          site_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          metadata?: Json
+          name: string
+          path?: string
+          site_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          metadata?: Json
+          name?: string
+          path?: string
+          site_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      page_views: {
+        Row: {
+          browser: string
+          country: string
+          country_flag: string
+          created_at: string
+          device: string
+          duration_seconds: number
+          id: string
+          is_bounce: boolean
+          path: string
+          referrer: string
+          session_id: string
+          site_id: string
+        }
+        Insert: {
+          browser?: string
+          country?: string
+          country_flag?: string
+          created_at?: string
+          device?: string
+          duration_seconds?: number
+          id?: string
+          is_bounce?: boolean
+          path?: string
+          referrer?: string
+          session_id?: string
+          site_id: string
+        }
+        Update: {
+          browser?: string
+          country?: string
+          country_flag?: string
+          created_at?: string
+          device?: string
+          duration_seconds?: number
+          id?: string
+          is_bounce?: boolean
+          path?: string
+          referrer?: string
+          session_id?: string
+          site_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "page_views_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          amount_kes: number
+          created_at: string
+          id: string
+          method: string
+          mpesa_code: string
+          paybill_number: string
+          phone: string | null
+          plan: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          amount_kes: number
+          created_at?: string
+          id?: string
+          method?: string
+          mpesa_code: string
+          paybill_number?: string
+          phone?: string | null
+          plan: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          amount_kes?: number
+          created_at?: string
+          id?: string
+          method?: string
+          mpesa_code?: string
+          paybill_number?: string
+          phone?: string | null
+          plan?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      sites: {
+        Row: {
+          created_at: string
+          domain: string
+          id: string
+          name: string
+          site_key: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          domain: string
+          id?: string
+          name: string
+          site_key?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          domain?: string
+          id?: string
+          name?: string
+          site_key?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          id: string
+          plan: string
+          price_kes: number
+          started_at: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          plan?: string
+          price_kes?: number
+          started_at?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          plan?: string
+          price_kes?: number
+          started_at?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
