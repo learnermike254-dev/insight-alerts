@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { ArrowRight, BarChart3, Shield, Zap, Globe, Bell, Code } from "lucide-react";
 import { Link } from "react-router-dom";
+import { PLANS, formatKes } from "@/lib/plans";
 import { Button } from "@/components/ui/button";
 
 const Hero = () => (
@@ -37,7 +38,7 @@ const Hero = () => (
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Link to="/dashboard">
+          <Link to="/signup?plan=Free">
             <Button size="lg" className="text-base px-8 h-12 glow font-semibold">
               Start Free <ArrowRight className="ml-2 w-4 h-4" />
             </Button>
@@ -113,11 +114,12 @@ const Features = () => (
   </section>
 );
 
-const plans = [
-  { name: "Free", price: "$0", period: "/mo", features: ["1 website", "7 days retention", "5K pageviews/mo", "Basic dashboard"], cta: "Get Started" },
-  { name: "Pro", price: "$9", period: "/mo", features: ["10 websites", "90 days retention", "100K pageviews/mo", "WhatsApp alerts", "CSV exports"], cta: "Start Pro Trial", popular: true },
-  { name: "Business", price: "$29", period: "/mo", features: ["Unlimited websites", "1 year retention", "Unlimited pageviews", "Real-time alerts", "API access", "Priority support"], cta: "Contact Sales" },
-];
+const plans = PLANS.map((p) => ({
+  ...p,
+  price: formatKes(p.priceKes),
+  period: "/mo",
+  cta: p.name === "Free" ? "Get Started" : `Choose ${p.name}`,
+}));
 
 const Pricing = () => (
   <section className="py-24 relative">
@@ -158,9 +160,11 @@ const Pricing = () => (
                 </li>
               ))}
             </ul>
-            <Button variant={plan.popular ? "default" : "outline"} className="w-full font-semibold">
-              {plan.cta}
-            </Button>
+            <Link to={`/signup?plan=${plan.name}`} className="w-full">
+              <Button variant={plan.popular ? "default" : "outline"} className="w-full font-semibold">
+                {plan.cta}
+              </Button>
+            </Link>
           </motion.div>
         ))}
       </div>
@@ -195,10 +199,10 @@ const LandingPage = () => (
           <a href="#docs" className="hover:text-foreground transition-colors">Docs</a>
         </div>
         <div className="flex items-center gap-3">
-          <Link to="/dashboard">
+          <Link to="/login">
             <Button variant="ghost" size="sm">Log in</Button>
           </Link>
-          <Link to="/dashboard">
+          <Link to="/signup?plan=Free">
             <Button size="sm" className="font-semibold">Get Started</Button>
           </Link>
         </div>
