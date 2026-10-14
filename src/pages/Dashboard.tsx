@@ -6,10 +6,15 @@ import { Button } from "@/components/ui/button";
 import StatsCards from "@/components/dashboard/StatsCards";
 import PageViewsChart from "@/components/dashboard/PageViewsChart";
 import { TopPagesTable, ReferrersTable, CountriesTable, DevicesBrowsers } from "@/components/dashboard/AnalyticsTables";
-import { sites, realtimeVisitors } from "@/data/mockAnalytics";
+import { useSites, useAnalytics } from "@/hooks/useAnalytics";
 
 const Dashboard = () => {
-  const [selectedSite, setSelectedSite] = useState(sites[0]);
+  const { sites } = useSites();
+  const [siteId, setSiteId] = useState<string | null>(null);
+  const days = 14;
+  const selectedSite = sites.find((s) => s.id === siteId) ?? sites[0] ?? { id: null, name: "No site yet" };
+  const { metrics, loading } = useAnalytics(selectedSite.id ?? null, days);
+  const realtimeVisitors = metrics.online;
 
   return (
     <div className="min-h-screen bg-background">
@@ -71,12 +76,12 @@ const Dashboard = () => {
 
           {/* Stats */}
           <div className="mb-6">
-            <StatsCards />
+            <StatsCards {...metrics} loading={loading} />
           </div>
 
           {/* Chart */}
           <div className="mb-6">
-            <PageViewsChart />
+            <PageViewsChart data={metrics.series} days={days} />
           </div>
 
           {/* Tables grid */}
