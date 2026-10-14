@@ -15,10 +15,10 @@ interface Props {
 
 const StatsCards = (props: Props) => {
   const stats = [
-    { label: "Page Views", value: props.pageViews.toLocaleString(), change: props.pageViewsChange, icon: Eye },
-    { label: "Unique Visitors", value: props.uniqueVisitors.toLocaleString(), change: props.visitorsChange, icon: Users },
-    { label: "Bounce Rate", value: `${props.bounceRate}%`, change: props.bounceRateChange, icon: TrendingDown },
-    { label: "Avg. Duration", value: props.avgDuration, change: props.durationChange, icon: Timer },
+    { label: "Page Views", value: (props.pageViews ?? 0).toLocaleString(), change: props.pageViewsChange ?? 0, icon: Eye },
+    { label: "Unique Visitors", value: (props.uniqueVisitors ?? 0).toLocaleString(), change: props.visitorsChange ?? 0, icon: Users },
+    { label: "Bounce Rate", value: `${props.bounceRate ?? 0}%`, change: props.bounceRateChange ?? 0, icon: TrendingDown },
+    { label: "Avg. Duration", value: props.avgDuration ?? "0s", change: props.durationChange ?? 0, icon: Timer },
   ];
 
   return (
