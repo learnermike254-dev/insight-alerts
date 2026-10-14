@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { useAuth } from "@/hooks/useAuth";
+import { getPlan, parsePlan, formatKes } from "@/lib/plans";
 
 const schema = z.object({
   fullName: z.string().trim().max(100, "Name must be under 100 characters").optional(),
@@ -37,10 +38,21 @@ const AuthPage = ({ mode }: { mode: "login" | "signup" }) => {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
 
-  const from = (location.state as { from?: string } | null)?.from ?? "/dashboard";
+  const params = new URLSearchParams(location.search);
+  const chosenPlan = getPlan(parsePlan(params.get("plan") ?? localStorage.getItem("wc_plan")));
+  const planRedirect = chosenPlan.name !== "Free" ? `/billing?plan=${chosenPlan.name}` : null;
+  const from = planRedirect ?? (location.state as { from?: string } | null)?.from ?? "/dashboard";
 
   useEffect(() => {
-    if (!authLoading && user) navigate(from, { replace: true });
+    if (params.get("plan")) localStorage.setItem("wc_plan", chosenPlan.name);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      localStorage.removeItem("wc_plan");
+      navigate(from, { replace: true });
+    }
   }, [user, authLoading, from, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -58,8 +70,8 @@ const AuthPage = ({ mode }: { mode: "login" | "signup" }) => {
           email: parsed.data.email,
           password: parsed.data.password,
           options: {
-            emailRedirectTo: window.location.origin + "/dashboard",
-            data: { full_name: parsed.data.fullName || parsed.data.email.split("@")[0] },
+            emailRedirectTo: window.location.origin + (planRedirect ?? "/dashboard"),
+            data: { full_name: parsed.data.fullName || parsed.data.email.split("@")[0], selected_plan: chosenPlan.name },
           },
         });
         if (error) throw error;
@@ -136,6 +148,15 @@ const AuthPage = ({ mode }: { mode: "login" | "signup" }) => {
           <h1 className="text-2xl font-bold mb-1">
             {mode === "signup" ? "Create your account" : "Sign in"}
           </h1>
+          {mode === "signup" && (
+            <div className="mb-4 flex items-center justify-between rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
+              <span>
+                Plan: <span className="font-semibold text-primary">{chosenPlan.name}</span>{" "}
+                <span className="text-muted-foreground">· {formatKes(chosenPlan.priceKes)}/mo</span>
+              </span>
+              <Link to="/#pricing" className="text-xs text-muted-foreground hover:text-foreground">Change</Link>
+            </div>
+          )}
           <p className="text-sm text-muted-foreground mb-6">
             {mode === "signup"
               ? "Start tracking your websites in minutes."

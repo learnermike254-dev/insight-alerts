@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { BarChart3, Globe, ChevronDown, Bell, Calendar, Download, Activity } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { LogOut, CreditCard } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { useSubscription } from "@/hooks/useSubscription";
 import { Button } from "@/components/ui/button";
 import StatsCards from "@/components/dashboard/StatsCards";
 import PageViewsChart from "@/components/dashboard/PageViewsChart";
@@ -10,6 +13,9 @@ import { useSites, useAnalytics } from "@/hooks/useAnalytics";
 
 const Dashboard = () => {
   const { sites } = useSites();
+  const { signOut } = useAuth();
+  const { plan } = useSubscription();
+  const navigate = useNavigate();
   const [siteId, setSiteId] = useState<string | null>(null);
   const days = 14;
   const selectedSite = sites.find((s) => s.id === siteId) ?? sites[0] ?? { id: null, name: "No site yet" };
@@ -42,8 +48,14 @@ const Dashboard = () => {
               <span className="text-xs font-medium text-primary">{realtimeVisitors} online</span>
             </div>
 
-            <Button variant="ghost" size="icon" className="h-8 w-8">
+            <Link to="/billing" className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border text-xs hover:bg-secondary">
+              <CreditCard className="w-3.5 h-3.5" /> {plan}
+            </Link>
+            <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Billing" onClick={() => navigate("/billing")}>
               <Bell className="w-4 h-4" />
+            </Button>
+            <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Sign out" onClick={async () => { await signOut(); navigate("/"); }}>
+              <LogOut className="w-4 h-4" />
             </Button>
           </div>
         </div>
