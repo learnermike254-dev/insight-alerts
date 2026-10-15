@@ -1,24 +1,29 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { BarChart3, Globe, ChevronDown, Bell, Calendar, Download, Activity } from "lucide-react";
+import { BarChart3, Globe, ChevronDown, Bell, Calendar, Download, Code2, Plus } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { LogOut, CreditCard } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useSubscription } from "@/hooks/useSubscription";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import StatsCards from "@/components/dashboard/StatsCards";
 import PageViewsChart from "@/components/dashboard/PageViewsChart";
+import ConnectSiteDialog from "@/components/dashboard/ConnectSiteDialog";
 import { TopPagesTable, ReferrersTable, CountriesTable, DevicesBrowsers } from "@/components/dashboard/AnalyticsTables";
-import { useSites, useAnalytics } from "@/hooks/useAnalytics";
+import { useSites, useAnalytics, type Site } from "@/hooks/useAnalytics";
 
 const Dashboard = () => {
-  const { sites } = useSites();
+  const { sites, reload } = useSites();
   const { signOut } = useAuth();
   const { plan } = useSubscription();
   const navigate = useNavigate();
   const [siteId, setSiteId] = useState<string | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [installSite, setInstallSite] = useState<Site | null>(null);
   const days = 14;
-  const selectedSite = sites.find((s) => s.id === siteId) ?? sites[0] ?? { id: null, name: "No site yet" };
+  const current = sites.find((s) => s.id === siteId) ?? sites[0];
+  const selectedSite = current ?? { id: null, name: "No site yet" };
   const { metrics, loading } = useAnalytics(selectedSite.id ?? null, days);
   const realtimeVisitors = metrics.online;
 
@@ -30,15 +35,26 @@ const Dashboard = () => {
           <div className="flex items-center gap-6">
             <Link to="/" className="flex items-center gap-2 font-bold">
               <BarChart3 className="w-5 h-5 text-primary" />
-              Pulse
+              <span className="hidden sm:inline">WebChaser</span>
             </Link>
 
             {/* Site selector */}
-            <button className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-secondary text-sm hover:bg-secondary/80 transition-colors">
-              <Globe className="w-3.5 h-3.5 text-muted-foreground" />
-              {selectedSite.name}
-              <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
-            </button>
+            <DropdownMenu>
+              <DropdownMenuTrigger className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-secondary text-sm hover:bg-secondary/80 transition-colors max-w-[160px]">
+                <Globe className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                <span className="truncate">{selectedSite.name}</span>
+                <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                {sites.map((s) => (
+                  <DropdownMenuItem key={s.id} onClick={() => setSiteId(s.id)}>{s.name} <span className="ml-2 text-xs text-muted-foreground">{s.domain}</span></DropdownMenuItem>
+                ))}
+                {sites.length > 0 && <DropdownMenuSeparator />}
+                <DropdownMenuItem onClick={() => { setInstallSite(null); setDialogOpen(true); }}>
+                  <Plus className="w-3.5 h-3.5 mr-2" /> Add website
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
 
           <div className="flex items-center gap-3">
