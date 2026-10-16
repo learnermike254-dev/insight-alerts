@@ -91,6 +91,7 @@ const Dashboard = () => {
               <p className="text-sm text-muted-foreground mt-1">Analytics overview</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <Button variant="outline" size="sm" asChild><Link to="/audits"><Code2 className="w-3.5 h-3.5" />Audit insights</Link></Button>
               <Button size="sm" className="text-xs gap-2" onClick={() => { setInstallSite(current ?? null); setDialogOpen(true); }}>
                 {current ? <><Code2 className="w-3.5 h-3.5" /> Install snippet</> : <><Plus className="w-3.5 h-3.5" /> Connect website</>}
               </Button>
