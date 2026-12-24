@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { omitPerfectCategoryIssues } from "../../supabase/functions/_shared/audit-rules";
 
 export const categoryNames = ["SEO", "Accessibility", "Performance", "Security"] as const;
 export const insightsSchema = z.object({
@@ -9,6 +10,11 @@ export const insightsSchema = z.object({
   })),
 });
 export type AuditInsights = z.infer<typeof insightsSchema>;
+
+export function normalizeInsights(value: unknown): AuditInsights {
+  const insights = insightsSchema.parse(value);
+  return { ...insights, categories: omitPerfectCategoryIssues(insights.categories) };
+}
 
 export function parseAuditReport(text: string): Record<string, unknown> {
   if (new TextEncoder().encode(text).length > 100_000) throw new Error("The report is too large. Upload a summary under 100 KB.");

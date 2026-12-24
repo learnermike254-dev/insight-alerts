@@ -1,4 +1,5 @@
 import { z } from "npm:zod@3.25.76";
+import { omitPerfectCategoryIssues } from "./audit-rules.ts";
 
 export const categoryNames = ["SEO", "Accessibility", "Performance", "Security"] as const;
 export const insightsSchema = z.object({
@@ -28,5 +29,5 @@ export function validateAuditPayload(value: unknown): Record<string, unknown> {
 
 export function normalizeInsights(value: unknown) {
   const insights = insightsSchema.parse(value);
-  return { ...insights, categories: insights.categories.map(c => ({ ...c, issues: c.score === 100 ? [] : c.issues })) };
+  return { ...insights, categories: omitPerfectCategoryIssues(insights.categories) };
 }

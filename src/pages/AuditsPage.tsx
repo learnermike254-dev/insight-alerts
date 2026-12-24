@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
-import { categoryNames, insightsSchema, parseAuditReport, type AuditInsights } from "@/lib/audit";
+import { categoryNames, normalizeInsights, parseAuditReport, type AuditInsights } from "@/lib/audit";
 import { toast } from "sonner";
 
 function CodeFix({ code, language }: { code: string; language: string }) {
@@ -39,7 +39,7 @@ export default function AuditsPage() {
         if (failure.context instanceof Response) { const body = await failure.context.json().catch(() => null); if (body?.error) message = body.error; }
         throw new Error(message);
       }
-      const insights = insightsSchema.parse(data);
+      const insights = normalizeInsights(data);
       setResult(insights);
       setCategory(insights.categories[0]?.name ?? "SEO");
     } catch (e) { if (id === requestId.current) setError(e instanceof Error ? e.message : "Analysis unavailable."); }
