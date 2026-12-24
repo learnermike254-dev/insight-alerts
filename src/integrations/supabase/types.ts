@@ -18,15 +18,16 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           name: string
           path: string
           site_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           name: string
           path?: string
           site_id: string
@@ -34,7 +35,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           name?: string
           path?: string
           site_id?: string
@@ -64,6 +65,7 @@ export type Database = {
           session_id: string
           site_id: string
         }
+        ComputedFields: never
         Insert: {
           browser?: string
           country?: string
@@ -115,6 +117,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_kes: number
           created_at?: string
@@ -150,6 +153,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -178,6 +182,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           domain: string
@@ -209,6 +214,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string | null
