@@ -14,6 +14,87 @@ export type Database = {
   }
   public: {
     Tables: {
+      alert_logs: {
+        Row: {
+          channel: string
+          check_type: string
+          from_status: string | null
+          id: string
+          payload: Json | null
+          sent_at: string
+          site_id: string
+          to_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          channel: string
+          check_type: string
+          from_status?: string | null
+          id?: string
+          payload?: Json | null
+          sent_at?: string
+          site_id: string
+          to_status: string
+        }
+        Update: {
+          channel?: string
+          check_type?: string
+          from_status?: string | null
+          id?: string
+          payload?: Json | null
+          sent_at?: string
+          site_id?: string
+          to_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alert_logs_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_reports: {
+        Row: {
+          confidence: number | null
+          created_at: string
+          diagnosis: string
+          id: string
+          severity: string
+          site_id: string
+          suggested_fixes: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          confidence?: number | null
+          created_at?: string
+          diagnosis: string
+          id?: string
+          severity: string
+          site_id: string
+          suggested_fixes?: NonNullable<Json>
+        }
+        Update: {
+          confidence?: number | null
+          created_at?: string
+          diagnosis?: string
+          id?: string
+          severity?: string
+          site_id?: string
+          suggested_fixes?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_reports_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       events: {
         Row: {
           created_at: string
@@ -43,6 +124,51 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "events_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      monitor_checks: {
+        Row: {
+          check_type: string
+          checked_at: string
+          error: string | null
+          http_code: number | null
+          id: string
+          latency_ms: number | null
+          site_id: string
+          ssl_days_left: number | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          check_type: string
+          checked_at?: string
+          error?: string | null
+          http_code?: number | null
+          id?: string
+          latency_ms?: number | null
+          site_id: string
+          ssl_days_left?: number | null
+          status: string
+        }
+        Update: {
+          check_type?: string
+          checked_at?: string
+          error?: string | null
+          http_code?: number | null
+          id?: string
+          latency_ms?: number | null
+          site_id?: string
+          ssl_days_left?: number | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "monitor_checks_site_id_fkey"
             columns: ["site_id"]
             isOneToOne: false
             referencedRelation: "sites"
@@ -237,12 +363,54 @@ export type Database = {
         }
         Relationships: []
       }
+      track_rate_limits: {
+        Row: {
+          ip_hash: string
+          request_count: number
+          site_key: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          ip_hash: string
+          request_count?: number
+          site_key: string
+          window_start: string
+        }
+        Update: {
+          ip_hash?: string
+          request_count?: number
+          site_key?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
-      [_ in never]: never
+      monitor_health_daily: {
+        Row: {
+          check_date: string | null
+          site_id: string | null
+          status: string | null
+          status_count: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "monitor_checks_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
-      [_ in never]: never
+      check_track_rate_limit: {
+        Args: { p_ip_hash: string; p_limit?: number; p_site_key: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
